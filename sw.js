@@ -1,0 +1,8 @@
+// NAMMA BENGALURU 360 — offline cache (PWA)
+const CACHE = 'nb360-v1';
+const FILES = ['./', './index.html', './styles.css', './main.js', './bengaluru_corridor.js', './kannada_signage_flags.js', './landmarks_malls.js', './metro_trains.js', './vehicles_plates.js', './npcs_traffic.js', './interiors_missions.js', './ui_wellness.js', './audio.js', './controls.js', './manifest.webmanifest',
+  './vendor/three.module.min.js', './vendor/addons/postprocessing/EffectComposer.js', './vendor/addons/postprocessing/RenderPass.js', './vendor/addons/postprocessing/UnrealBloomPass.js', './vendor/addons/postprocessing/OutputPass.js', './vendor/addons/postprocessing/ShaderPass.js', './vendor/addons/postprocessing/Pass.js', './vendor/addons/postprocessing/MaskPass.js', './vendor/addons/shaders/CopyShader.js', './vendor/addons/shaders/LuminosityHighPassShader.js', './vendor/addons/shaders/OutputShader.js', './vendor/addons/objects/Sky.js',
+  './assets/logo.jpg', './assets/logo-badge.png', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/icon-32.png', './assets/fonts/noto-sans-kannada-kannada-400-normal.woff2', './assets/fonts/noto-sans-kannada-kannada-700-normal.woff2'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request))); });

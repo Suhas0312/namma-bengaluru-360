@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<title>NAMMA BENGALURU 360</title>
+<meta name="claude:search" content="A browser 3D open-world city and life simulator of Bengaluru and Mysuru with Kannada shop signs, yellow-and-red Karnataka flags, Namma Metro rides, auto-rickshaws, BMTC buses and an intercity expressway. Players walk, drive, ride trains, enter darshinis, malls, pubs and the palace, and take missions under a real-time sky with rain and night lights. Similar to an open-world driving sandbox game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<meta name="description" content="NAMMA BENGALURU 360 — explore Bengaluru ⇄ Mysuru in 3D: Kannada signage, Karnataka flags, Namma Metro, autos, buses, malls, darshinis, missions, real-time weather.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="NAMMA BENGALURU 360">
+<meta property="og:description" content="Bengaluru ⇄ Mysuru 360° open-world city simulator in your browser.">
+<meta property="og:image" content="assets/logo.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="boot" class="screen">
+  <img src="assets/logo.jpg" alt="NAMMA BENGALURU 360 logo" class="bootlogo">
+  <div class="bootbar"><i id="bootBar"></i></div>
+  <p id="bootMsg">ನಗರವನ್ನು ನಿರ್ಮಿಸಲಾಗುತ್ತಿದೆ… · Building the city…</p>
+</div>
+
+<div id="title" class="screen" hidden>
+  <div class="tl">
+    <img src="assets/logo.jpg" alt="NAMMA BENGALURU 360 logo" class="logo">
+  </div>
+  <div class="tr">
+    <h1>ನಮ್ಮ ಬೆಂಗಳೂರು 360 <small>+ ಮೈಸೂರು 360</small></h1>
+    <p id="tagline" class="tag"></p>
+    <h3 data-t="city"></h3>
+    <div id="cityCards" class="cities"></div>
+    <h3 data-t="language"></h3>
+    <div id="langSel" class="seg"></div>
+    <div class="row big"><button id="playBtn" class="primary">ಆಟ ಆರಂಭಿಸಿ</button><button id="titleSettings" data-t="settings"></button></div>
+    <details><summary data-t="controls"></summary><div id="controlsHelp"></div></details>
+    <details><summary data-t="about"></summary><p class="note">Procedurally built 3D recreation of Bengaluru (Kengeri &amp; Bidadi to Yelahanka &amp; Devanahalli / KIA, Whitefield, Koramangala, Jayanagar, Malleswaram…) and Mysuru (Palace, Chamundi Hills, KRS, Devaraja Market) joined by the expressway and an intercity train. Distances are compressed for play. All vehicle number plates are randomly generated and fictional. Shop names are generic and fictional.</p></details>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="badge"><img src="assets/logo-badge.png" alt=""><div><b id="areaKn">—</b><span id="areaEn"></span></div></div>
+  <div id="clockBox"><span id="wIcon">☀️</span><b id="time">--:--</b></div>
+  <div id="stats"><span>₹ <b id="money">0</b></span><span class="en">⚡ <b id="energy">0</b><i><em id="energyBar"></em></i></span><span title="Continuous play">⏱ <b id="playtime">0:00</b></span></div>
+  <div id="topbtns"><button id="btnMap" title="Map (M)">🗺</button><button id="btnMissions" title="Missions (J)">🎯</button><button id="btnFull" title="Fullscreen (F)">⛶</button><button id="btnPause" title="Pause (P)">⏸</button></div>
+  <div id="mission" hidden><b id="mTitle"></b><span id="mText"></span><span class="mm"><em id="mDist"></em> <em id="mTime"></em></span></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div id="speedo" hidden><b id="spd">0</b><span>km/h</span><small id="vname"></small><div id="plate"></div></div>
+  <div id="prompt" hidden></div>
+  <div id="toasts"></div>
+  <div id="rideInfo" hidden><span id="rideLine"></span><b id="rideNext"></b><button id="rideSkip" data-t="skip"></button></div>
+  <div id="fps" hidden></div>
+</div>
+
+<div id="touch">
+  <div id="lookpad"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tbtns">
+    <button data-btn="use" class="b-use">E</button>
+    <button data-btn="jump" class="b-jump">⤒</button>
+    <button data-btn="run" class="b-run">⇧</button>
+    <button data-btn="horn" class="b-horn">📯</button>
+    <button data-btn="cam" class="b-cam">🎥</button>
+    <button data-btn="gas" class="b-gas">GAS</button>
+    <button data-btn="brakeP" class="b-brake">BRAKE</button>
+  </div>
+</div>
+
+<div id="settings" class="screen panel" hidden>
+  <div class="box"><header><h2 data-t="settings"></h2><button id="settingsClose" class="x">✕</button></header><div id="settingsBody" class="scrollbody"></div></div>
+</div>
+
+<div id="mapScreen" class="screen panel" hidden>
+  <div class="box wide"><header><h2 data-t="map"></h2><div class="row"><button id="mapBlr">ಬೆಂಗಳೂರು</button><button id="mapAll">⇄</button><button id="mapMys">ಮೈಸೂರು</button><button id="mapZoomIn">＋</button><button id="mapZoomOut">－</button></div><button id="mapClose" class="x">✕</button></header>
+    <div class="mapwrap"><canvas id="mapCanvas"></canvas><aside><h3 data-t="travel"></h3><div id="travelList"></div></aside></div>
+  </div>
+</div>
+
+<div id="missionsScreen" class="screen panel" hidden>
+  <div class="box"><header><h2 data-t="missions"></h2><button id="missionsClose" class="x">✕</button></header><div id="missionList" class="scrollbody"></div></div>
+</div>
+
+<div id="shop" class="screen panel" hidden>
+  <div class="box"><header><h2 id="shopTitle"></h2><b id="shopMoney"></b><button id="shopClose" class="x">✕</button></header><div id="shopList" class="scrollbody"></div></div>
+</div>
+
+<div id="metroUI" class="screen panel" hidden>
+  <div class="box"><header><h2><span data-t="metroTitle"></span><small id="metroFrom"></small></h2><button id="metroClose" class="x">✕</button></header><p class="note" data-t="dest"></p><div id="metroList" class="scrollbody"></div></div>
+</div>
+
+<div id="pauseMenu" class="screen panel" hidden>
+  <div class="box small"><header><h2 data-t="pause"></h2></header>
+    <div class="col"><button id="pResume" class="primary" data-t="resume"></button><button id="pMap" data-t="map"></button><button id="pMissions" data-t="missions"></button><button id="pSettings" data-t="settings"></button><button id="pFull" data-t="fullscreen"></button><button id="pQuit" data-t="quit"></button></div>
+  </div>
+</div>
+
+<div id="restAlert" class="screen rest" hidden role="alertdialog" aria-live="assertive">
+  <div class="box small"><div id="restIcon" class="ricon">⏰</div><h2 id="restTitle"></h2><p id="restLocal" class="lead"></p><p id="restEn" class="sub"></p><ul id="restTips"></ul>
+    <div class="col"><button id="restBreak" class="primary"></button><button id="restKeep"></button></div></div>
+</div>
+<div id="breakScr" class="screen rest" hidden><div class="box small"><div class="ricon">🧘</div><p id="breakTxt" class="lead"></p><div id="breakTimer" class="timer">5:00</div><button id="breakBack" class="primary"></button></div></div>
+
+<div id="bigMsg" hidden><b id="bigA"></b><span id="bigB"></span><button id="bigOk">OK</button></div>
+<div id="fade"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
